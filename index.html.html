@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Your Funnel Step · Customer Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#243038;
+    --muted:#6c6d70;
+    --line:#DCE5EB;
+    --base:#F3F8FC;
+    --shadow:0 18px 50px -22px rgba(24,68,110,.38);
+    --radius:20px;
+    --maxw:680px;
+    --blue:#00a1ed;
+    --blue-lt:#3dc1ff;
+    --yellow:#ffde59;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"Inter",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 520px at 10% -8%, rgba(0,161,237,.12), transparent 60%),
+      radial-gradient(880px 460px at 100% 4%, rgba(255,222,89,.20), transparent 55%),
+      radial-gradient(900px 600px at 50% 120%, rgba(61,193,255,.12), transparent 60%),
+      var(--base);
+    min-height:100vh;
+    line-height:1.55;
+    padding:clamp(16px,4vw,48px) 16px 64px;
+    display:flex;
+    justify-content:center;
+  }
+  .stage-wrap{width:100%;max-width:var(--maxw)}
+  .screen{display:none;animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+  .screen.active{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .eyebrow{
+    font-family:"Bricolage Grotesque",sans-serif;
+    font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    font-size:.72rem;color:var(--muted);
+    display:flex;align-items:center;gap:10px;margin-bottom:18px;
+  }
+  .eyebrow::before{content:"";width:26px;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,var(--blue),var(--blue-lt),var(--yellow))}
+
+  h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;
+    font-size:clamp(2rem,7vw,3.1rem);line-height:1.05;letter-spacing:-.02em;margin-bottom:18px}
+  .hl{position:relative;white-space:nowrap;z-index:0}
+  .hl::after{content:"";position:absolute;left:-3px;right:-3px;bottom:.07em;height:.34em;
+    background:var(--yellow);border-radius:4px;z-index:-1;transform:rotate(-.6deg)}
+  .lead{font-size:1.06rem;color:var(--muted);max-width:48ch;margin-bottom:30px}
+
+  /* ---- intro card ---- */
+  .intro-card{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:clamp(22px,5vw,34px);
+  }
+  .field{margin-bottom:22px}
+  .field label{display:block;font-weight:600;font-size:.9rem;margin-bottom:8px}
+  .field input{
+    width:100%;font:inherit;color:var(--ink);padding:13px 15px;
+    border:1.5px solid var(--line);border-radius:13px;background:#FAFDFF;transition:border-color .15s,box-shadow .15s;
+  }
+  .field input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,161,237,.18)}
+  .meta-row{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:.85rem}
+  .meta-row span{display:flex;align-items:center;gap:7px}
+  .dotk{width:7px;height:7px;border-radius:50%;background:var(--blue)}
+
+  /* ---- buttons ---- */
+  .btn{
+    font:inherit;font-weight:700;cursor:pointer;border:none;border-radius:14px;
+    padding:14px 24px;font-size:1rem;transition:transform .12s ease,box-shadow .2s ease,opacity .15s;
+  }
+  .btn-primary{
+    color:#fff;background:linear-gradient(120deg,#0a8fd6,#0a78bd);
+    box-shadow:0 12px 26px -10px rgba(0,123,189,.7);
+  }
+  .btn-primary:hover{transform:translateY(-2px)}
+  .btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn-ghost{background:transparent;color:var(--muted);padding:14px 14px}
+  .btn-ghost:hover{color:var(--ink)}
+  .btn-line{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+  .btn-line:hover{border-color:#b9c8d2;transform:translateY(-1px)}
+  :focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
+
+  /* ---- quiz header / progress ---- */
+  .qhead{margin-bottom:18px}
+  .track{display:flex;gap:6px;margin-bottom:14px}
+  .track i{height:7px;flex:1;border-radius:6px;background:var(--line);transition:background .35s ease}
+  .qlabel{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:.82rem;
+    letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+
+  .qcard{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:clamp(22px,5vw,32px);
+    border-top:5px solid var(--accent,var(--blue));
+  }
+  .stage-id{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .stage-ico{
+    width:52px;height:52px;flex:none;border-radius:15px;display:grid;place-items:center;
+    font-size:1.5rem;background:var(--accent-tint);border:1px solid var(--accent-line);
+  }
+  .stage-name{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.5rem;line-height:1.05}
+  .stage-tag{font-size:.82rem;color:var(--accent-deep);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  .stage-prompt{color:var(--muted);font-size:.97rem;margin:14px 0 6px}
+
+  .q{padding:18px 0;border-top:1px solid var(--line)}
+  .q:first-of-type{border-top:none}
+  .q-text{font-weight:500;font-size:1.02rem;margin-bottom:14px}
+  .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .opt{
+    font:inherit;font-weight:600;font-size:.86rem;cursor:pointer;
+    border:1.5px solid var(--line);background:#FAFDFF;color:var(--muted);
+    border-radius:12px;padding:12px 6px;text-align:center;transition:all .14s ease;line-height:1.2;
+  }
+  .opt:hover{border-color:var(--accent);color:var(--ink)}
+  .opt[aria-pressed="true"]{
+    background:var(--accent);border-color:var(--accent);color:var(--accent-on);
+    box-shadow:0 8px 18px -8px var(--accent);transform:translateY(-1px);
+  }
+
+  .qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px}
+
+  /* ---- results ---- */
+  .res-head{text-align:center;margin-bottom:30px}
+  .res-kicker{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;letter-spacing:.12em;
+    text-transform:uppercase;font-size:.74rem;color:var(--muted);margin-bottom:12px}
+  .res-stage{
+    font-family:"Bricolage Grotesque",sans-serif;font-weight:800;
+    font-size:clamp(2rem,7.5vw,3rem);line-height:1.02;letter-spacing:-.02em;color:var(--start-deep);
+  }
+  .res-num{display:block;font-size:.9rem;letter-spacing:.18em;color:var(--muted);margin-bottom:8px;font-weight:700}
+  .res-sub{color:var(--muted);max-width:44ch;margin:16px auto 0;font-size:1.02rem}
+
+  .focus-card{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:clamp(22px,5vw,30px);margin-bottom:26px;
+    border-left:5px solid var(--start-color);
+  }
+  .focus-card h3{font-family:"Bricolage Grotesque",sans-serif;font-size:1.18rem;margin-bottom:6px}
+  .focus-card p.why{color:var(--muted);font-size:.96rem;margin-bottom:18px}
+  .moves{list-style:none;display:grid;gap:10px}
+  .moves li{display:flex;gap:12px;align-items:flex-start;font-size:.97rem}
+  .moves .chk{flex:none;width:24px;height:24px;border-radius:8px;background:var(--start-tint);
+    color:var(--start-deep);display:grid;place-items:center;font-weight:800;font-size:.8rem;margin-top:1px}
+
+  /* journey map */
+  .trail-title{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:.78rem;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 4px 14px}
+  .trail{position:relative;margin:0 4px 28px;padding-left:8px}
+  .wp{position:relative;display:flex;gap:16px;padding:11px 0;align-items:center}
+  .wp .rail{position:absolute;left:15px;top:0;bottom:0;width:3px;background:var(--line);border-radius:3px}
+  .wp:first-child .rail{top:50%}
+  .wp:last-child .rail{bottom:50%}
+  .node{position:relative;z-index:2;width:32px;height:32px;flex:none;border-radius:50%;
+    display:grid;place-items:center;font-size:.95rem;font-weight:800;background:#fff;border:3px solid var(--line);transition:transform .2s}
+  .node.secure{border-color:var(--c);background:var(--c);color:var(--c-on)}
+  .node.start{border-color:var(--c-deep);background:#fff;color:var(--c-deep);box-shadow:0 0 0 5px var(--c-soft)}
+  .node.future{border-color:var(--line);color:var(--muted)}
+  .wp .wlabel{font-weight:600;font-size:.96rem}
+  .wp .wlabel small{display:block;font-weight:700;font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .wp .badge{margin-left:auto;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    padding:4px 10px;border-radius:999px;white-space:nowrap}
+  .badge.b-start{background:var(--c);color:var(--c-on)}
+  .badge.b-secure{background:var(--c-soft);color:var(--c-deep)}
+  .badge.b-future{background:#EEF3F6;color:var(--muted)}
+  .wp.future-row .wlabel{color:var(--muted)}
+
+  .res-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+  footer.fine{margin-top:34px;text-align:center;color:var(--muted);font-size:.78rem;line-height:1.5}
+  footer.fine a{color:var(--muted)}
+
+  @media (max-width:520px){
+    .opts{grid-template-columns:1fr}
+    .opt{padding:12px 14px;text-align:left}
+    .qfoot{flex-direction:column-reverse;align-items:stretch}
+    .qfoot .btn{width:100%}
+    .res-actions .btn{flex:1}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .res-actions,.btn,footer.fine .editline{display:none}
+    .focus-card,.qcard{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<main class="stage-wrap">
+
+  <!-- ============ INTRO ============ -->
+  <section id="intro" class="screen active">
+    <p class="eyebrow">The Customer Journey Funnel</p>
+    <h1>Find your <span class="hl">starting step.</span></h1>
+    <p class="lead">Six steps carry a stranger all the way to raving fan. Answer a few honest questions to spot the exact step where your funnel needs you next — so you fix the right thing instead of guessing.</p>
+    <div class="intro-card">
+      <div class="field">
+        <label for="name">Your name <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+        <input id="name" type="text" placeholder="So the result feels like yours" autocomplete="name">
+      </div>
+      <button class="btn btn-primary" id="begin">Start the diagnostic →</button>
+      <div class="meta-row">
+        <span><i class="dotk"></i> 15 quick statements</span>
+        <span><i class="dotk"></i> About 3 minutes</span>
+        <span><i class="dotk"></i> No wrong answers</span>
+      </div>
+    </div>
+    <footer class="fine">There’s no passing or failing — just a map of your funnel. The earliest step with a gap is usually where your future customers are getting stuck.</footer>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="quiz" class="screen">
+    <div class="qhead">
+      <div class="track" id="track"></div>
+      <div class="qlabel" id="qlabel"></div>
+    </div>
+    <div class="qcard" id="qcard"><!-- injected --></div>
+    <div class="qfoot">
+      <button class="btn btn-ghost" id="back">← Back</button>
+      <button class="btn btn-primary" id="next" disabled>Next →</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="results" class="screen">
+    <div class="res-head">
+      <p class="res-kicker" id="resKicker">Your starting step</p>
+      <span class="res-num" id="resNum"></span>
+      <div class="res-stage" id="resStage"></div>
+      <p class="res-sub" id="resSub"></p>
+    </div>
+
+    <div class="focus-card">
+      <h3 id="focusTitle"></h3>
+      <p class="why" id="focusWhy"></p>
+      <ul class="moves" id="moves"></ul>
+    </div>
+
+    <p class="trail-title">Your customer journey</p>
+    <div class="trail" id="trail"></div>
+
+    <div class="res-actions">
+      <button class="btn btn-line" id="printBtn">Save / print result</button>
+      <button class="btn btn-primary" id="retake">Retake</button>
+    </div>
+    <footer class="fine"><span class="editline">The Attractor stage of the Pathway to Mastery, mapped step by step · open this file in any browser to share.</span></footer>
+  </section>
+
+</main>
+
+<script>
+const STAGES = [
+  {
+    num:1, name:"Visibility", icon:"📣", tag:"Draw attention",
+    accent:"#3dc1ff", deep:"#0e7fb8", on:"#08344a", tint:"#E4F5FF", line:"#B5E4FB", soft:"rgba(61,193,255,.24)",
+    prompt:"The top of your funnel — how reliably you show up and pull the right people toward you.",
+    qs:[
+      "I show up consistently with content that draws the right people to me.",
+      "I actively make new connections instead of waiting to be found.",
+      "I have a visibility rhythm I can keep up — not just when I happen to have time."
+    ],
+    why:"Nothing else in the funnel works if people never find you. A steady visibility habit fills the top, so every step below it has people to work with.",
+    moves:[
+      "Pick one platform and a posting rhythm you can actually sustain.",
+      "Reach out to 3–5 new connections every week.",
+      "Plan a week of content around what your ideal client cares about."
+    ]
+  },
+  {
+    num:2, name:"Quick Win", icon:"🎁", tag:"A free taste",
+    accent:"#ffde59", deep:"#8a7000", on:"#534600", tint:"#FFF6CE", line:"#FCEB9C", soft:"rgba(255,222,89,.5)",
+    prompt:"The free or low-cost taste that lets people feel what working with you is like.",
+    qs:[
+      "I offer a free or low-cost quick win that gives people a real, fast result.",
+      "My quick win naturally points people toward my paid offer."
+    ],
+    why:"A quick win turns a stranger into someone who trusts you. It lets people experience your value firsthand — and sets up the next step.",
+    moves:[
+      "Create one quick win (worksheet, tool, or mini-session) that delivers fast.",
+      "Make sure it solves a real problem your ideal client has right now.",
+      "Connect the end of the quick win to your next step."
+    ]
+  },
+  {
+    num:3, name:"Collect Leads", icon:"📥", tag:"Capture interest",
+    accent:"#9fb8c6", deep:"#566f7e", on:"#2b3b45", tint:"#EBF1F4", line:"#C9D8E0", soft:"rgba(159,184,198,.34)",
+    prompt:"How you turn fleeting attention into a list of people you can keep talking to.",
+    qs:[
+      "I have a simple, reliable way to collect leads and email addresses.",
+      "I follow up with new leads through a welcome sequence or regular emails."
+    ],
+    why:"Attention you don’t capture simply disappears. A simple lead system lets you keep nurturing people until they’re ready to say yes.",
+    moves:[
+      "Set up one place to capture emails — a landing page or sign-up form.",
+      "Offer your quick win in exchange for an email.",
+      "Write a short welcome sequence that keeps building trust."
+    ]
+  },
+  {
+    num:4, name:"No-Brainer Offer", icon:"💎", tag:"An easy yes",
+    accent:"#00a1ed", deep:"#0c7cb8", on:"#ffffff", tint:"#DCF1FD", line:"#A8DCF8", soft:"rgba(0,161,237,.22)",
+    prompt:"Whether your offer is clear, compelling, and genuinely easy to say yes to.",
+    qs:[
+      "I have a clear offer I can explain in a sentence or two.",
+      "My offer feels like an easy yes — the value clearly outweighs the price and the risk.",
+      "I’ve addressed the common objections and lowered the risk for buyers."
+    ],
+    why:"Even warm leads stall in front of a confusing or risky offer. A no-brainer offer removes the hesitation so the right people move forward with confidence.",
+    moves:[
+      "Rewrite your offer so a stranger could understand it in one read.",
+      "Add a risk-reducer — a guarantee, payment plan, or bonus.",
+      "Name the top objection and answer it inside the offer."
+    ]
+  },
+  {
+    num:5, name:"Secret Sauce", icon:"🍯", tag:"Deliver with excellence",
+    accent:"#6c6d70", deep:"#54565a", on:"#ffffff", tint:"#ECEDEE", line:"#D2D4D6", soft:"rgba(108,109,112,.24)",
+    prompt:"Your delivery system — how reliably you turn a sale into a result worth referring.",
+    qs:[
+      "I have a repeatable system for delivering my product or service with excellence.",
+      "Clients consistently get the result I promise.",
+      "My delivery is good enough that people naturally want to refer me."
+    ],
+    why:"Great delivery is your best marketing. A repeatable ‘secret sauce’ means clients get results every time — and consistent results are what create referrals.",
+    moves:[
+      "Map your delivery into clear, repeatable steps.",
+      "Name your method so clients know they’re in a real process.",
+      "Build in one moment that’s genuinely worth talking about."
+    ]
+  },
+  {
+    num:6, name:"Social Proof", icon:"⭐", tag:"Build trust",
+    accent:"#f87673", deep:"#c8403c", on:"#611613", tint:"#FDE9E8", line:"#F8C5C3", soft:"rgba(248,118,115,.24)",
+    prompt:"How intentionally you capture proof that makes the next sale easier.",
+    qs:[
+      "I have a simple process for capturing testimonials and reviews.",
+      "I actively use social proof across my marketing and offers."
+    ],
+    why:"Proof closes the loop and makes the top of your funnel work harder. When new people see the results others got, every earlier step becomes more persuasive.",
+    moves:[
+      "Ask for a testimonial at the moment a client feels the win.",
+      "Give them a simple template so feedback is easy to share.",
+      "Add proof to your offer, landing page, and content."
+    ]
+  }
+];
+
+const state = { current:0, answers:{}, name:"" };
+const LABELS = ["Not yet","Getting there","Nailed it"];
+
+const $ = s => document.querySelector(s);
+const screens = { intro:$("#intro"), quiz:$("#quiz"), results:$("#results") };
+
+function show(name){
+  Object.values(screens).forEach(s=>s.classList.remove("active"));
+  screens[name].classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+const track = $("#track");
+STAGES.forEach(()=>{ const i=document.createElement("i"); track.appendChild(i); });
+
+function setVars(el,s){
+  el.style.setProperty("--accent",s.accent);
+  el.style.setProperty("--accent-deep",s.deep);
+  el.style.setProperty("--accent-on",s.on);
+  el.style.setProperty("--accent-tint",s.tint);
+  el.style.setProperty("--accent-line",s.line);
+}
+
+function renderStage(){
+  const s = STAGES[state.current];
+  const card = $("#qcard");
+  setVars(card,s);
+  $("#qlabel").textContent = `Step ${s.num} of 6 · ${s.name}`;
+  [...track.children].forEach((d,i)=>{
+    d.style.background = i<=state.current ? STAGES[i].accent : "var(--line)";
+  });
+
+  let html = `
+    <div class="stage-id">
+      <div class="stage-ico">${s.icon}</div>
+      <div>
+        <div class="stage-tag">${s.tag}</div>
+        <div class="stage-name">${s.name}</div>
+      </div>
+    </div>
+    <p class="stage-prompt">${s.prompt}</p>`;
+
+  s.qs.forEach((q,qi)=>{
+    const key = `${state.current}-${qi}`;
+    html += `<div class="q"><p class="q-text">${q}</p><div class="opts" data-q="${qi}">`;
+    LABELS.forEach((lab,oi)=>{
+      const pressed = state.answers[key]===oi ? `aria-pressed="true"`:`aria-pressed="false"`;
+      html += `<button class="opt" ${pressed} data-key="${key}" data-val="${oi}">${lab}</button>`;
+    });
+    html += `</div></div>`;
+  });
+  card.innerHTML = html;
+
+  card.querySelectorAll(".opt").forEach(b=>{
+    b.addEventListener("click",()=>{
+      const k=b.dataset.key;
+      state.answers[k]=Number(b.dataset.val);
+      card.querySelectorAll(`.opt[data-key="${k}"]`).forEach(x=>x.setAttribute("aria-pressed","false"));
+      b.setAttribute("aria-pressed","true");
+      refreshNext();
+    });
+  });
+
+  $("#back").textContent = state.current===0 ? "← Start over" : "← Back";
+  $("#next").textContent = state.current===STAGES.length-1 ? "See my result →" : "Next →";
+  refreshNext();
+}
+
+function stageAnswered(idx){
+  return STAGES[idx].qs.every((_,qi)=> state.answers[`${idx}-${qi}`]!==undefined );
+}
+function refreshNext(){ $("#next").disabled = !stageAnswered(state.current); }
+
+$("#begin").addEventListener("click",()=>{
+  state.name = $("#name").value.trim();
+  state.current=0; renderStage(); show("quiz");
+});
+$("#back").addEventListener("click",()=>{
+  if(state.current===0){ show("intro"); return; }
+  state.current--; renderStage();
+});
+$("#next").addEventListener("click",()=>{
+  if(state.current===STAGES.length-1){ buildResults(); show("results"); return; }
+  state.current++; renderStage();
+});
+
+function evaluate(){
+  const status = STAGES.map((s,i)=>{
+    const vals = s.qs.map((_,qi)=>state.answers[`${i}-${qi}`]);
+    const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+    const hasGap = vals.some(v=>v===0);
+    const secure = !hasGap && avg>=1.5;
+    return { secure };
+  });
+  let start = status.findIndex(x=>!x.secure);
+  const allSecure = start===-1;
+  if(allSecure) start = STAGES.length-1;
+  return { status, start, allSecure };
+}
+
+function buildResults(){
+  const { status, start, allSecure } = evaluate();
+  const s = STAGES[start];
+  const root = document.documentElement;
+  root.style.setProperty("--start-color",s.accent);
+  root.style.setProperty("--start-deep",s.deep);
+  root.style.setProperty("--start-tint",s.tint);
+
+  const who = state.name ? `${state.name}, ` : "";
+  $("#resKicker").textContent = allSecure ? "Your funnel is dialed in" : "Your starting step";
+  $("#resNum").textContent = `STEP ${s.num} OF 6`;
+  $("#resStage").textContent = s.name;
+  $("#resSub").textContent = allSecure
+    ? `${who}every step of your funnel is solid. Now it’s about volume and refinement — pour more of the right people in the top.`
+    : `${who}this is where your funnel needs you next. Strengthen this step first, then keep moving down the journey.`;
+
+  $("#focusTitle").textContent = `Start here: ${s.tag}`;
+  $("#focusWhy").textContent = s.why;
+  const moves = $("#moves");
+  moves.innerHTML = s.moves.map(m=>`<li><span class="chk">→</span><span>${m}</span></li>`).join("");
+
+  const trail = $("#trail");
+  trail.innerHTML = "";
+  STAGES.forEach((st,i)=>{
+    const row = document.createElement("div");
+    row.className = "wp";
+    let nodeClass="future", badge="", badgeClass="";
+    if(i===start){ nodeClass="start"; row.classList.add("is-start"); badge="Start here"; badgeClass="b-start"; }
+    else if(status[i].secure){ nodeClass="secure"; badge="Solid"; badgeClass="b-secure"; }
+    else { nodeClass="future"; row.classList.add("future-row"); badge="Up next"; badgeClass="b-future"; }
+
+    row.style.setProperty("--c",st.accent);
+    row.style.setProperty("--c-on",st.on);
+    row.style.setProperty("--c-deep",st.deep);
+    row.style.setProperty("--c-soft",st.soft);
+
+    const nodeContent = nodeClass==="secure" ? "✓" : (i===start ? "★" : st.num);
+    row.innerHTML = `
+      <span class="rail"></span>
+      <span class="node ${nodeClass}">${nodeContent}</span>
+      <span class="wlabel">${st.name}<small>${st.tag}</small></span>
+      <span class="badge ${badgeClass}">${badge}</span>`;
+    trail.appendChild(row);
+  });
+}
+
+$("#retake").addEventListener("click",()=>{
+  state.answers={}; state.current=0;
+  $("#name").value = state.name;
+  show("intro");
+});
+$("#printBtn").addEventListener("click",()=>window.print());
+</script>
+</body>
+</html>
